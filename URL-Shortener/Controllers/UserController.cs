@@ -2,18 +2,25 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using System.Security.Claims;
 using URL_Shortener.DTO;
 using URL_Shortener.Enums;
+using URL_Shortener.Extensions;
 using URL_Shortener.Models;
+using URL_Shortener.Responses;
+using URL_Shortener.Services;
+using URL_Shortener.Settings;
 
 namespace URL_Shortener.Controllers
 {
     [Authorize]
     [ApiController]
     [Route("api/[controller]")]
-    public class UserController(AppDbContext db) : ControllerBase
+    public class UserController(AppDbContext db, JwtService jwtService, IOptions<AuthSettings> authSettings) : ControllerBase
     {
+        private readonly TimeSpan _tokenExpires = authSettings.Value.Expires;
+
         [HttpGet("{id:long}")]
         public async Task<IActionResult> GetAsync(long id, CancellationToken cancellationToken = default)
         {
@@ -34,20 +41,8 @@ namespace URL_Shortener.Controllers
             });
         }
 
-        [HttpDelete("{id:long}")]
-        public async Task<IActionResult> DeleteUserAsync(long id, CancellationToken cancellationToken = default)
-        {
-            if (!User.IsInRole(UserRoles.Admin) && User.FindFirst(ClaimTypes.NameIdentifier)?.Value != id.ToString())
-                return Forbid();
-
-            await db.Users.Where(u => u.Id == id).ExecuteDeleteAsync(cancellationToken);
-            await db.SaveChangesAsync(cancellationToken);
-
-            return NoContent();
-        }
-
         [HttpPatch("{id:long}")]
-        public async Task<IActionResult> UpdateUserAsync(long id, UpdateUserDTO dto, CancellationToken cancellationToken = default)
+        public async Task<ActionResult<UpdateUserResponse>> UpdateUserAsync(long id, UpdateUserDTO dto, CancellationToken cancellationToken = default)
         {
             if (!User.IsInRole(UserRoles.Admin) && User.FindFirst(ClaimTypes.NameIdentifier)?.Value != id.ToString())
                 return Forbid();
@@ -57,7 +52,13 @@ namespace URL_Shortener.Controllers
                 return NotFound();
 
             if (!string.IsNullOrWhiteSpace(dto.Name))
+            {
+                var old = await db.Users.FirstOrDefaultAsync(u => u.Name == dto.Name, cancellationToken);
+                if (old != null)
+                    return BadRequest($"The name \"{dto.Name}\" is taken");
+
                 user.Name = dto.Name;
+            }
 
             if (!string.IsNullOrWhiteSpace(dto.Email))
                 user.Email = dto.Email;
@@ -68,14 +69,27 @@ namespace URL_Shortener.Controllers
 
             await db.SaveChangesAsync(cancellationToken);
 
-            return Ok(new
-            {
+            var jwt = jwtService.GenerateToken(user);
+            Response.Cookies.AppendAccessToken(jwt, _tokenExpires);
+
+            return Ok(new UpdateUserResponse(
                 user.Id,
                 user.Name,
                 user.Email,
-                user.RegisterDate,
-                user.LastLoginDate
-            });
+                jwt
+            ));
+        }
+
+        [HttpDelete("{id:long}")]
+        public async Task<IActionResult> DeleteUserAsync(long id, CancellationToken cancellationToken = default)
+        {
+            if (!User.IsInRole(UserRoles.Admin) && User.FindFirst(ClaimTypes.NameIdentifier)?.Value != id.ToString())
+                return Forbid();
+
+            await db.Users.Where(u => u.Id == id).ExecuteDeleteAsync(cancellationToken);
+            await db.SaveChangesAsync(cancellationToken);
+
+            return NoContent();
         }
     }
 }
