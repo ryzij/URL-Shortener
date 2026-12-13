@@ -5,6 +5,7 @@ namespace URL_Shortener.DTO
     public class RegisterUserDTO
     {
         [Required]
+        [RegularExpression(@"^[a-zA-Z0-9_-]+$")]
         public string Name { get; set; } = string.Empty;
 
         [Required, EmailAddress]
