@@ -24,9 +24,13 @@ function formListener(form, apiEndpoint) {
                 body: JSON.stringify(data)
             });
 
-            if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+            if (!response.ok)
+                throw new Error(`HTTP error! Status: ${response.status}`);
 
-            document.getElementById("status").textContent = "Success! Redirecting...";
+            const status = document.getElementById("status");
+            if (status)
+                status.textContent = "Success! Redirecting...";
+
             window.location.href = "/";
         } catch (error) {
             console.error(error);
