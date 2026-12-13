@@ -12,7 +12,7 @@ namespace URL_Shortener.Services
 
         public async Task<string> RegisterAsync(string userName, string email, string password, CancellationToken cancellationToken = default)
         {
-            if (await _db.Users.FirstOrDefaultAsync(u => u.Email == email, cancellationToken) != null)
+            if (await _db.Users.FirstOrDefaultAsync(u => u.Email == email || u.Name == userName, cancellationToken) != null)
                 throw new AuthException(email, "This user already exists.");
 
             var user = new User()
