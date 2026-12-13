@@ -6,6 +6,7 @@ using URL_Shortener.Services;
 using URL_Shortener.Settings;
 using URL_Shortener.Responses;
 using URL_Shortener.Exceptions;
+using URL_Shortener.Extensions;
 
 namespace URL_Shortener.Controllers
 {
@@ -31,7 +32,7 @@ namespace URL_Shortener.Controllers
             try
             {
                 var jwt = await _userService.RegisterAsync(dto.Name, dto.Email, dto.Password);
-                SetJwtCookie(jwt);
+                Response.Cookies.AppendAccessToken(jwt, _tokenExpires);
 
                 return Ok(jwt);
             }
@@ -54,7 +55,7 @@ namespace URL_Shortener.Controllers
             try
             {
                 var jwt = await _userService.LoginAsync(dto.Email, dto.Password);
-                SetJwtCookie(jwt);
+                Response.Cookies.AppendAccessToken(jwt, _tokenExpires);
 
                 return Ok(jwt);
             }
@@ -78,17 +79,6 @@ namespace URL_Shortener.Controllers
             {
                 return false;
             }
-        }
-
-        private void SetJwtCookie(string jwt)
-        {
-            Response.Cookies.Append("access_token", jwt, new CookieOptions
-            {
-                HttpOnly = true,
-                Secure = true,
-                SameSite = SameSiteMode.Lax,
-                Expires = DateTimeOffset.UtcNow.Add(_tokenExpires)
-            });
         }
     }
 }
