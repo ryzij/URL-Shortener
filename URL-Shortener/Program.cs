@@ -18,22 +18,25 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(options =>
+if (builder.Configuration.GetValue<bool>("WebServerSettings:UseSwagger"))
 {
-    options.AddSecurityDefinition("bearer", new OpenApiSecurityScheme
+    builder.Services.AddEndpointsApiExplorer();
+    builder.Services.AddSwaggerGen(options =>
     {
-        Type = SecuritySchemeType.Http,
-        Scheme = "bearer",
-        BearerFormat = "JWT",
-        Description = "JWT Authorization header using the Bearer scheme."
-    });
+        options.AddSecurityDefinition("bearer", new OpenApiSecurityScheme
+        {
+            Type = SecuritySchemeType.Http,
+            Scheme = "bearer",
+            BearerFormat = "JWT",
+            Description = "JWT Authorization header using the Bearer scheme."
+        });
 
-    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
-    {
-        [new OpenApiSecuritySchemeReference("bearer", document)] = []
+        options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+        {
+            [new OpenApiSecuritySchemeReference("bearer", document)] = []
+        });
     });
-});
+}
 
 builder.Services.AddSingleton<HashidsNet.Hashids>();
 
@@ -86,10 +89,14 @@ if (app.Environment.IsDevelopment())
     app.Map("/", async context => context.Response.Redirect("/swagger"));
 }
 
-app.UseSwagger();
-app.UseSwaggerUI();
+if (builder.Configuration.GetValue<bool>("WebServerSettings:UseSwagger"))
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
-app.UseStaticFiles();
+if (builder.Configuration.GetValue<bool>("WebServerSettings:UseStaticFiles"))
+    app.UseStaticFiles();
 
 using (var scope = app.Services.CreateScope())
 {
