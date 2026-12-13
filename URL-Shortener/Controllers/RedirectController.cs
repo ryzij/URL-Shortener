@@ -11,9 +11,34 @@ namespace URL_Shortener.Controllers
         private readonly AppDbContext _db = db;
 
         [HttpGet("{shortCode}")]
-        public async Task<IActionResult> RedirectToOriginalAsync(string shortCode)
+        public async Task<IActionResult> RedirectToOriginalAsync(string shortCode, CancellationToken cancellationToken = default)
         {
-            var shortUrl = await _db.ShortUrls.FirstOrDefaultAsync(s => s.ShortCode == shortCode);
+            var shortUrl = await _db.ShortUrls.FirstOrDefaultAsync(s => s.ShortCode == shortCode, cancellationToken);
+            return await RedirectAsync(shortUrl, cancellationToken);
+        }
+
+        [HttpGet("{userName}/{shortUrlName}")]
+        public async Task<IActionResult> RedirectByNameAsync(
+            [FromRoute] string userName,
+            [FromRoute] string shortUrlName,
+            CancellationToken cancellationToken = default
+        )
+        {
+            var user = await _db.Users.FirstOrDefaultAsync(u => u.Name == userName, cancellationToken);
+            if (user == null)
+                return NotFound("User not found");
+
+            var shortUrl = await _db.ShortUrls
+                .FirstOrDefaultAsync(
+                    s => s.UserId == user.Id && s.UrlName == shortUrlName,
+                    cancellationToken
+                );
+
+            return await RedirectAsync(shortUrl, cancellationToken);
+        }
+
+        private async Task<IActionResult> RedirectAsync(ShortUrl? shortUrl, CancellationToken cancellationToken = default)
+        {
             if (shortUrl == null)
                 return NotFound("Short URL not found");
 
@@ -28,7 +53,7 @@ namespace URL_Shortener.Controllers
             };
             shortUrl.TotalClickCount++;
             _db.ClickInfos.Add(clickInfo);
-            await _db.SaveChangesAsync();
+            await _db.SaveChangesAsync(cancellationToken);
 
             return Redirect(shortUrl.OriginalUrl);
         }
