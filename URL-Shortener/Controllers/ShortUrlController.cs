@@ -66,13 +66,40 @@ namespace URL_Shortener.Controllers
         [Authorize]
         public async Task<IActionResult> CreateShortUrlAsync(CreateShortUrlDto dto, CancellationToken cancellationToken = default)
         {
+            string urlName;
+            if (string.IsNullOrWhiteSpace(dto.UrlName))
+                urlName = string.Empty;
+            else
+            {
+                var old = await _db.ShortUrls
+                    .FirstOrDefaultAsync(s => s.UrlName == dto.UrlName, cancellationToken);
+
+                if (old == null)
+                    urlName = dto.UrlName;
+                else
+                {
+                    // todo: fix numeration
+                    //string[] parts = old.UrlName.Split('_');
+                    //if (int.TryParse(parts[^1], out int n) && n > 0 && n <= int.MaxValue)
+                    //{
+                    //    parts[^1] = (n + 1).ToString();
+                    //    urlName = string.Join("_", parts);
+                    //}
+                    //else urlName = old.UrlName + "_1";
+
+                    return BadRequest(new { message = $"The name \"{dto.UrlName}\" is taken." });
+                }
+            }
+
             var shortUrl = new ShortUrl
             {
                 OriginalUrl = dto.OriginalUrl,
+                UrlName = urlName,
                 ExpirationDateTime = dto.ExpirationDateTime,
                 ClickLimit = dto.ClickLimit,
-                UserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!)
+                UserId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!)
             };
+
             await _db.ShortUrls.AddAsync(shortUrl, cancellationToken);
             await _db.SaveChangesAsync(cancellationToken);
             shortUrl.ShortCode = _hashids.EncodeLong(shortUrl.Id);

@@ -69,8 +69,12 @@ namespace URL_Shortener.Migrations
                     b.Property<long>("TotalClickCount")
                         .HasColumnType("bigint");
 
-                    b.Property<DateTime>("UpdateDateTime")
+                    b.Property<DateTime?>("UpdateDateTime")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UrlName")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<long>("UserId")
                         .HasColumnType("bigint");
