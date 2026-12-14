@@ -44,7 +44,8 @@ namespace URL_Shortener.Controllers
         [HttpPatch("{id:long}")]
         public async Task<ActionResult<UpdateUserResponse>> UpdateUserAsync(long id, UpdateUserDTO dto, CancellationToken cancellationToken = default)
         {
-            if (!User.IsInRole(UserRoles.Admin) && User.FindFirst(ClaimTypes.NameIdentifier)?.Value != id.ToString())
+            var claimId = long.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
+            if (!User.IsInRole(UserRoles.Admin) && claimId != id)
                 return Forbid();
 
             var user = await db.Users.FindAsync([id], cancellationToken);
@@ -66,11 +67,15 @@ namespace URL_Shortener.Controllers
             if (!string.IsNullOrWhiteSpace(dto.Password))
                 user.HashedPassword = new PasswordHasher<User>().HashPassword(user, dto.Password);
 
-
             await db.SaveChangesAsync(cancellationToken);
 
-            var jwt = jwtService.GenerateToken(user);
-            Response.Cookies.AppendAccessToken(jwt, _tokenExpires);
+            string jwt;
+            if (claimId == id)
+            {
+                jwt = jwtService.GenerateToken(user);
+                Response.Cookies.AppendAccessToken(jwt, _tokenExpires);
+            }
+            else jwt = string.Empty;
 
             return Ok(new UpdateUserResponse(
                 user.Id,
