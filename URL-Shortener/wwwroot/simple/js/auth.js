@@ -31,7 +31,7 @@ function formListener(form, apiEndpoint) {
             if (status)
                 status.textContent = "Success! Redirecting...";
 
-            window.location.href = "/";
+            window.location.href = "index.html";
         } catch (error) {
             console.error(error);
 

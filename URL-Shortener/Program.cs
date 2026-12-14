@@ -86,7 +86,7 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    app.Map("/", async context => context.Response.Redirect("/swagger"));
+    //app.Map("/", async context => context.Response.Redirect("/swagger"));
 }
 
 if (builder.Configuration.GetValue<bool>("WebServerSettings:UseSwagger"))
@@ -96,7 +96,10 @@ if (builder.Configuration.GetValue<bool>("WebServerSettings:UseSwagger"))
 }
 
 if (builder.Configuration.GetValue<bool>("WebServerSettings:UseStaticFiles"))
+{
     app.UseStaticFiles();
+    app.Map("/", async context => context.Response.Redirect("/simple/index.html"));
+}
 
 using (var scope = app.Services.CreateScope())
 {
