@@ -64,7 +64,7 @@ namespace URL_Shortener.Controllers
 
         [HttpPost]
         [Authorize]
-        public async Task<IActionResult> CreateShortUrlAsync(CreateShortUrlDto dto, CancellationToken cancellationToken = default)
+        public async Task<ActionResult<CreateShortUrlResponse>> CreateShortUrlAsync(CreateShortUrlDto dto, CancellationToken cancellationToken = default)
         {
             string urlName;
             if (string.IsNullOrWhiteSpace(dto.UrlName))
@@ -105,7 +105,16 @@ namespace URL_Shortener.Controllers
             shortUrl.ShortCode = _hashids.EncodeLong(shortUrl.Id);
             await _db.SaveChangesAsync(cancellationToken);
 
-            return CreatedAtRoute(nameof(GetShortUrlByIdAsync), new { id = shortUrl.Id }, shortUrl);
+            return CreatedAtRoute(nameof(GetShortUrlByIdAsync), new { id = shortUrl.Id },
+                new CreateShortUrlResponse(
+                    shortUrl.Id,
+                    shortUrl.UserId,
+                    User.FindFirstValue(ClaimTypes.Name)!,
+                    shortUrl.OriginalUrl,
+                    shortUrl.ShortCode,
+                    shortUrl.UrlName
+                )
+            );
         }
 
         [HttpPatch("{id:long}")]
