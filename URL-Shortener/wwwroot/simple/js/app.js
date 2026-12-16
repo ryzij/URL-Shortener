@@ -1,4 +1,23 @@
-﻿const createUrlForm = document.getElementById("createUrlForm");
+﻿const links = [
+    "aloegames.com/go/",
+    "nl.aloegames.com/go/",
+    "ru.aloegames.com/go/",
+    "www.aloegames.com/go/",
+    "shorturl.aloegames.com/go/",
+
+    "aloegames.duckdns.org/go/",
+    "aloegames.chickenkiller.com/go/",
+    
+    "g-o.404.mn/",
+    "g.kfa.cl/",
+    "go.wf.md/",
+    "g-o.duckdns.org/"
+];
+
+const linksTable = document.getElementById("linksTable");
+const statusEl = document.getElementById("status");
+const createUrlForm = document.getElementById("createUrlForm");
+
 createUrlForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -26,28 +45,44 @@ createUrlForm.addEventListener("submit", async (event) => {
             throw new Error(`HTTP error: ${response.status}`);
         }
 
-        const status = document.getElementById("status");
-        const linksList = document.getElementById("linksList");
-        status.textContent = "Success! Your links:"
+        if (statusEl) statusEl.textContent = "Success!"
+        linksTable.innerHTML = "<tr>Your links:</tr>";
 
         const shortUrl = await response.json();
-        linksList.innerHTML = `
-            <li>https://aloegames.com/go/${shortUrl.shortCode}</li>
-            <li>https://nl.aloegames.com/go/${shortUrl.shortCode}</li>
-            <!--<li>https://pl.aloegames.com/go/${shortUrl.shortCode}</li>-->
-            <li>https://ru.aloegames.com/go/${shortUrl.shortCode}</li>
-            <!--<li>https://msk.aloegames.com/go/${shortUrl.shortCode}</li>-->
-            <li>https://www.aloegames.com/go/${shortUrl.shortCode}</li>
-            <li>https://shorturl.aloegames.com/go/${shortUrl.shortCode}</li>
-            <li>https://aloegames.chickenkiller.com/go/${shortUrl.shortCode}</li>
-            <li>https://aloegames.duckdns.org/go/${shortUrl.shortCode}</li>
-            <li>https://g-o.404.mn/${shortUrl.shortCode}</li>
-            <li>https://g.kfa.cl/${shortUrl.shortCode}</li>
-            <li>https://go.wf.md/${shortUrl.shortCode}</li>
-            <li>https://g-o.duckdns.org/${shortUrl.shortCode}</li>
-        `;
+        for (let i = 0; i < links.length; i++) {
+            addLink(links[i] + shortUrl.shortCode);
+            if (data.urlName != null && data.urlName !== "")
+                addLink(`${links[i]}${shortUrl.userName}/${shortUrl.urlName}`);
+        }
     } catch (error) {
+        linksTable.innerHTML = "";
         console.error(error);
-        alert(error.message);
+        if (statusEl) statusEl.textContent = error.message;
     }
+
+    createUrlForm.reset();
 });
+
+function addLink(link) {
+    const fullLink = "https://" + link;
+    const a = document.createElement("a");
+    a.href = fullLink;
+    a.target = "_blank";
+    a.textContent = link;
+
+    const tdLink = document.createElement("td");
+    tdLink.append(a);
+    const tr = document.createElement("tr");
+    tr.append(tdLink);
+
+    const btn = document.createElement("button");
+    btn.textContent = "Copy";
+    btn.addEventListener("click", () => {
+        navigator.clipboard.writeText(fullLink)
+    });
+
+    const tdBtn = document.createElement("td");
+    tdBtn.append(btn);
+    tr.append(tdBtn);
+    linksTable.append(tr);
+}
