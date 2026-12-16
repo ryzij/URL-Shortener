@@ -4,10 +4,10 @@ namespace URL_Shortener.DTO
 {
     public class LoginUserDTO
     {
-        [Required, EmailAddress]
+        [Required, EmailAddress, MaxLength(128)]
         public string Email { get; set; } = string.Empty;
 
-        [Required]
+        [Required, MaxLength(512)]
         public string Password { get; set; } = string.Empty;
 
         [Required]
