@@ -17,8 +17,14 @@ createUrlForm.addEventListener("submit", async (event) => {
             body: JSON.stringify(data)
         });
 
-        if (!response.ok)
+        if (!response.ok) {
+            if (response.status === 401) {
+                window.location.href = "/simple/login.html";
+                return;
+            }
+
             throw new Error(`HTTP error: ${response.status}`);
+        }
 
         const status = document.getElementById("status");
         const linksList = document.getElementById("linksList");
@@ -28,9 +34,9 @@ createUrlForm.addEventListener("submit", async (event) => {
         linksList.innerHTML = `
             <li>https://aloegames.com/go/${shortUrl.shortCode}</li>
             <li>https://nl.aloegames.com/go/${shortUrl.shortCode}</li>
-            <li>https://pl.aloegames.com/go/${shortUrl.shortCode}</li>
+            <!--<li>https://pl.aloegames.com/go/${shortUrl.shortCode}</li>-->
             <li>https://ru.aloegames.com/go/${shortUrl.shortCode}</li>
-            <li>https://msk.aloegames.com/go/${shortUrl.shortCode}</li>
+            <!--<li>https://msk.aloegames.com/go/${shortUrl.shortCode}</li>-->
             <li>https://www.aloegames.com/go/${shortUrl.shortCode}</li>
             <li>https://shorturl.aloegames.com/go/${shortUrl.shortCode}</li>
             <li>https://aloegames.chickenkiller.com/go/${shortUrl.shortCode}</li>
