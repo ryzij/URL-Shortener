@@ -10,6 +10,7 @@ using URL_Shortener.Enums;
 
 namespace URL_Shortener.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class ShortUrlController(AppDbContext db, Hashids hashids) : ControllerBase
@@ -18,7 +19,6 @@ namespace URL_Shortener.Controllers
         private readonly Hashids _hashids = hashids;
 
         [HttpGet]
-        [Authorize]
         public async Task<ActionResult<ShortUrlsResponse>> GetAsync(
             [FromQuery] long userId = 0,
             [FromQuery] int page = 1,
@@ -70,11 +70,13 @@ namespace URL_Shortener.Controllers
             if (shortUrl == null)
                 return NotFound();
 
+            if (!User.IsAdminOrOwner(shortUrl.UserId))
+                return Forbid();
+
             return Ok(shortUrl);
         }
 
         [HttpPost]
-        [Authorize]
         public async Task<ActionResult<CreateShortUrlResponse>> CreateShortUrlAsync(CreateShortUrlDto dto, CancellationToken cancellationToken = default)
         {
             string urlName;
@@ -129,7 +131,6 @@ namespace URL_Shortener.Controllers
         }
 
         [HttpPatch("{id:long}")]
-        [Authorize]
         public async Task<IActionResult> UpdateShortUrlAsync(long id, UpdateShortUrlDto dto, CancellationToken cancellationToken = default)
         {
             var shortUrl = await _db.ShortUrls.FindAsync([id], cancellationToken);
@@ -156,7 +157,6 @@ namespace URL_Shortener.Controllers
         }
 
         [HttpDelete("{id:long}")]
-        [Authorize]
         public async Task<IActionResult> DeleteShortUrlByIdAsync(long id, CancellationToken cancellationToken = default)
         {
             var shortUrl = await _db.ShortUrls.FindAsync([id], cancellationToken);

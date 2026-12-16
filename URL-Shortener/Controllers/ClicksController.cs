@@ -6,6 +6,7 @@ using URL_Shortener.Responses;
 
 namespace URL_Shortener.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class ClicksController(AppDbContext db) : ControllerBase
@@ -49,7 +50,6 @@ namespace URL_Shortener.Controllers
             });
         }
 
-        [Authorize]
         [HttpDelete("byShortUrl/{shortUrlId:long}")]
         public async Task<ActionResult> DeleteByShortUrlIdAsync(
             [FromRoute] long shortUrlId,
