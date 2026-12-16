@@ -51,7 +51,7 @@ createUrlForm.addEventListener("submit", async (event) => {
         const shortUrl = await response.json();
         for (let i = 0; i < links.length; i++) {
             addLink(links[i] + shortUrl.shortCode);
-            if (data.urlName != null && data.urlName !== "")
+            if (shortUrl.urlName && shortUrl.urlName !== "")
                 addLink(`${links[i]}${shortUrl.userName}/${shortUrl.urlName}`);
         }
     } catch (error) {
