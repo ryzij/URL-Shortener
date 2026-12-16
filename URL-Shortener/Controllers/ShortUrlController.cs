@@ -6,6 +6,7 @@ using HashidsNet;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using URL_Shortener.Responses;
+using URL_Shortener.Enums;
 
 namespace URL_Shortener.Controllers
 {
@@ -17,6 +18,7 @@ namespace URL_Shortener.Controllers
         private readonly Hashids _hashids = hashids;
 
         [HttpGet]
+        [Authorize]
         public async Task<ActionResult<ShortUrlsResponse>> GetAsync(
             [FromQuery] long userId = 0,
             [FromQuery] int page = 1,
@@ -24,6 +26,15 @@ namespace URL_Shortener.Controllers
             CancellationToken cancellationToken = default
         )
         {
+            if (User.FindFirstValue(ClaimTypes.Role) != UserRoles.Admin)
+            {
+                var uid = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+                if (userId <= 0)
+                    userId = uid;
+                else if (userId != uid)
+                    return Forbid();
+            }
+
             page = Math.Max(page, 1);
             pageSize = Math.Clamp(pageSize, 1, 100);
 
