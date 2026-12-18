@@ -50,6 +50,7 @@ namespace URL_Shortener.Controllers
             }
             else
             {
+                response.UserId = userId;
                 response.ShortUrls = await _db.ShortUrls
                     .AsNoTracking()
                     .Where(s => s.UserId == userId)
