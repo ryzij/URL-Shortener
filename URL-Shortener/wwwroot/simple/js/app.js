@@ -1,18 +1,21 @@
-﻿const links = [
-    "aloegames.com/go/",
-    "nl.aloegames.com/go/",
-    "ru.aloegames.com/go/",
-    "www.aloegames.com/go/",
-    "shorturl.aloegames.com/go/",
+﻿let _links = null;
 
-    "aloegames.duckdns.org/go/",
-    "aloegames.chickenkiller.com/go/",
+async function getLinks() {
+    if (_links != null)
+        return _links;
+
+    const response = await fetch("/api/DomainList");
+    if (!response.ok)
+        return [window.location.host + "/go/"];
     
-    "g-o.404.mn/",
-    "g.kfa.cl/",
-    "go.wf.md/",
-    "g-o.duckdns.org/"
-];
+    const result = await response.json();
+    if (result.count === 0)
+        _links = [window.location.host + "/go/"];
+    else
+        _links = result.data;
+
+    return _links;
+}
 
 const linksTable = document.getElementById("linksTable");
 const statusEl = document.getElementById("status");
@@ -24,7 +27,7 @@ createUrlForm.addEventListener("submit", async (event) => {
     const data = Object.fromEntries(new FormData(createUrlForm).entries());
     if (data.expirationDateTime === '')
         data.expirationDateTime = null;
-    if (data.clickLimit === '' || data.clickLimit == null)
+    if (data.clickLimit == null || data.clickLimit === '')
         data.clickLimit = 0;
 
     try {
@@ -49,6 +52,8 @@ createUrlForm.addEventListener("submit", async (event) => {
         linksTable.innerHTML = "<tr>Your links:</tr>";
 
         const shortUrl = await response.json();
+        const links = await getLinks();
+
         for (let i = 0; i < links.length; i++) {
             addLink(links[i] + shortUrl.shortCode);
             if (shortUrl.urlName && shortUrl.urlName !== "")
