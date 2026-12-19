@@ -46,6 +46,7 @@ builder.Services.AddScoped<JwtService>();
 var authSettings = builder.Configuration.GetSection(nameof(AuthSettings));
 builder.Services
     .Configure<AuthSettings>(authSettings)
+    .Configure<LinksDomainsSettings>(builder.Configuration.GetSection(LinksDomainsSettings.SECTION_NAME))
     .Configure<CloudflareTurnstileSettings>(builder.Configuration.GetSection(CloudflareTurnstileSettings.SECTION_NAME));
 
 builder.Services.AddHttpClient<TurnstileService>();
