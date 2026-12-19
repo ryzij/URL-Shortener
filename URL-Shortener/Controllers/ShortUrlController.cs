@@ -28,7 +28,7 @@ namespace URL_Shortener.Controllers
         {
             if (User.FindFirstValue(ClaimTypes.Role) != UserRoles.Admin)
             {
-                var uid = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+                var uid = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
                 if (userId <= 0)
                     userId = uid;
                 else if (userId != uid)
