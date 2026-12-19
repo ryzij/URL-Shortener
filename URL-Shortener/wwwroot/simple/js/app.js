@@ -4,17 +4,21 @@ async function getLinks() {
     if (_links != null)
         return _links;
 
-    const response = await fetch("/api/DomainList");
-    if (!response.ok)
-        return [window.location.host + "/go/"];
+    try {
+        const response = await fetch("/api/DomainList");
+        if (!response.ok)
+            throw new Error();
     
-    const result = await response.json();
-    if (result.count === 0)
-        _links = [window.location.host + "/go/"];
-    else
+        const result = await response.json();
+        if (result.count === 0)
+            throw new Error();
+        
         _links = result.data;
-
-    return _links;
+        return _links;
+    }
+    catch {
+        return [window.location.host + "/go/"];
+    }
 }
 
 const linksTable = document.getElementById("linksTable");
