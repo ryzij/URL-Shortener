@@ -14,6 +14,10 @@ services:
       Admin__Username: ${ADMIN_USERNAME}
       Admin__Password: ${ADMIN_PASSWORD}
       Admin__Email: ${ADMIN_EMAIL}
+      CloudflareTurnstileSettings__Enabled: ${CLOUDFLARE_TURNSTILE_ENABLED}
+      CloudflareTurnstileSettings__SecretKey: ${CLOUDFLARE_TURNSTILE_SECRET_KEY}
+      WebServerSettings__UseSwagger: ${USE_SWAGGER}
+      WebServerSettings__UseStaticFiles: ${USE_STATIC_FILES}
 
   db:
     image: postgres:17

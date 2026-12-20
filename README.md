@@ -28,16 +28,28 @@ cp .env.example .env
 Пример `.env`:
 ```
 # Укажите свои значения
+
+# Postgres
 POSTGRES_USER=app
 POSTGRES_PASSWORD=app
 POSTGRES_DB=appdb
 
+# Auth
 JWT_SECRET_KEY=mysecretkeyqwertyuiopasdfghjklzxcvbnm
 JWT_EXPIRES=00:01:00
 
+# Admin
 ADMIN_USERNAME=admin
 ADMIN_PASSWORD=admin
 ADMIN_EMAIL=admin@example.com
+
+# Cloudflare turnstile
+CLOUDFLARE_TURNSTILE_ENABLED=true
+CLOUDFLARE_TURNSTILE_SECRET_KEY=YOUR_SECRET_KEY
+
+# Web server
+USE_SWAGGER=true
+USE_STATIC_FILES=true
 ```
 
 ### Настройка `docker-compose.yml`
@@ -64,6 +76,10 @@ services:
       Admin__Username: ${ADMIN_USERNAME}
       Admin__Password: ${ADMIN_PASSWORD}
       Admin__Email: ${ADMIN_EMAIL}
+      CloudflareTurnstileSettings__Enabled: ${CLOUDFLARE_TURNSTILE_ENABLED}
+      CloudflareTurnstileSettings__SecretKey: ${CLOUDFLARE_TURNSTILE_SECRET_KEY}
+      WebServerSettings__UseSwagger: ${USE_SWAGGER}
+      WebServerSettings__UseStaticFiles: ${USE_STATIC_FILES}
 
   db:
     image: postgres:17
