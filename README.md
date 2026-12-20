@@ -2,6 +2,8 @@
 
 Простой API для создания коротких URL и сбора статистики по переходам
 
+Демонстрация работы: https://shorturl.aloegames.com/
+
 ## Возможности
 
 - Создание коротких ссылок
@@ -36,7 +38,7 @@ POSTGRES_DB=appdb
 
 # Auth
 JWT_SECRET_KEY=mysecretkeyqwertyuiopasdfghjklzxcvbnm
-JWT_EXPIRES=00:01:00
+JWT_EXPIRES=01:00:00
 
 # Admin
 ADMIN_USERNAME=admin
@@ -93,6 +95,30 @@ services:
 
 volumes:
   pg_data:
+```
+
+### Настройка реверс-прокси
+
+На примере Caddy
+
+`/etc/caddy/Caddyfile`:
+
+```
+# главный сайт
+example.com {
+  reverse_proxy 127.0.0.1:5000
+}
+
+# домен для коротких url
+exam.pl {
+  @root path /
+  # редирект на главный сайт, если после / нет шорт кода
+  redir @root https://example.com{uri}
+
+  # убираем /go из пути
+  rewrite * /go{uri}
+  reverse_proxy 127.0.0.1:5000
+}
 ```
 
 ## Запуск
