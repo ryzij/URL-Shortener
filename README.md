@@ -4,6 +4,8 @@
 
 Демонстрация работы: https://shorturl.aloegames.com/
 
+Swagger: https://shorturl.aloegames.com/swagger
+
 ## Возможности
 
 - Создание коротких ссылок
